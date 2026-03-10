@@ -1,4 +1,4 @@
-package com.vijay.ennotes
+package com.vijay.ennotes.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,20 +11,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelProvider
+import com.vijay.ennotes.di.NoteModule
 import com.vijay.ennotes.ui.theme.EnNotesTheme
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var noteViewModel: NoteViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        NoteModule(this).let { noteModule ->
+            noteViewModel = ViewModelProvider.create(
+                this, NoteViewModelFactory(
+                    getNotesUseCase = noteModule.getNotesUseCase,
+                    getNoteByIdUseCase = noteModule.getNoteByIdUseCase,
+                    insertNoteUseCase = noteModule.insertNoteUseCase,
+                    deleteNoteUseCase = noteModule.deleteNoteUseCase
+                )
+            )[NoteViewModel::class.java]
+        }
         setContent {
             EnNotesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                NoteListScreen(noteViewModel)
             }
         }
     }
